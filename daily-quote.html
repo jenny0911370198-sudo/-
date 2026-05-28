@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="心靈蛤蜊湯">
+<meta name="theme-color" content="#0f0f1a">
+<title>心靈蛤蜊湯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&family=Noto+Sans+TC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --gold: #c9a84c;
+    --gold-light: #e8c96d;
+    --text: #f0ece0;
+    --text-dim: #7a8a9a;
+    --border: rgba(201,168,76,0.18);
+    --radius: 24px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ambient glow */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%; right: -20%;
+    width: 70vmax; height: 70vmax;
+    background: radial-gradient(circle, rgba(201,168,76,0.055) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%; left: -20%;
+    width: 60vmax; height: 60vmax;
+    background: radial-gradient(circle, rgba(80,110,200,0.055) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    padding: 40px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* logo */
+  .logo {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 6px;
+    margin-bottom: 48px;
+    opacity: 0.75;
+  }
+
+  /* card */
+  .card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 32px 32px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.55);
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+  }
+
+  .card::before {
+    content: '❝';
+    position: absolute;
+    top: 8px; left: 18px;
+    font-size: 72px;
+    color: var(--gold);
+    opacity: 0.08;
+    line-height: 1;
+    font-family: serif;
+    pointer-events: none;
+  }
+
+  .quote-body {
+    flex: 1;
+  }
+
+  .quote-text {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(18px, 5vw, 22px);
+    font-weight: 400;
+    line-height: 2;
+    color: var(--text);
+    letter-spacing: 1.5px;
+    transition: opacity 0.25s ease;
+  }
+
+  .quote-text.fade { opacity: 0; }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .quote-source {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    font-style: italic;
+    transition: opacity 0.25s ease;
+  }
+
+  .quote-source.fade { opacity: 0; }
+
+  .counter {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    opacity: 0.5;
+  }
+
+  /* button */
+  .btn-draw {
+    margin-top: 28px;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: #1a1100;
+    border: none;
+    border-radius: 16px;
+    font-size: 15px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 700;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: filter 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-draw::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn-draw:hover::after { opacity: 1; }
+  .btn-draw:active { transform: scale(0.97); }
+
+  /* dots indicator */
+  .dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 200px;
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s, transform 0.3s;
+  }
+
+  .dot.seen { background: var(--gold); opacity: 0.5; }
+  .dot.current { background: var(--gold); transform: scale(1.4); opacity: 1; }
+
+  /* share */
+  .share-btn {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .share-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--gold);
+    color: #1a1100;
+    padding: 9px 22px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 99;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="logo">心 靈 蛤 蜊 湯</div>
+
+  <div class="card">
+    <button class="share-btn" onclick="share()" title="分享">↗</button>
+    <div class="quote-body">
+      <div class="quote-text" id="qText"></div>
+    </div>
+    <div class="card-footer">
+      <div class="quote-source" id="qSource"></div>
+      <div class="counter" id="qCounter"></div>
+    </div>
+  </div>
+
+  <button class="btn-draw" onclick="draw()">抽 下 一 句</button>
+
+  <div class="dots" id="dots"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUOTES = [
+  { text: "我們確實很普通，但這並不代表我們不能做一件特別的事。", source: "電影《五個撲水的少年》" },
+  { text: "青春裡的每一次奮不顧身，都算數。", source: "電影《五個撲水的少年》" },
+  { text: "無論是誰，一開始都是初學者嘛！所以不用害怕！", source: "星宮莓經典語錄" },
+  { text: "去愛，去失去，要不負相遇。", source: "電影《想見你》" },
+  { text: "只有你想見我的時候，我們的相遇才有意義。", source: "台劇《想見你》" },
+  { text: "與其迎合別人眼中的完美標準，不如做自己世界裡無可替代的唯一。", source: "陸劇《濾鏡》" },
+  { text: "沒有人能永遠活在濾鏡裡，真實的溫度，遠比虛擬的完美更值得依靠。", source: "陸劇《濾鏡》" },
+  { text: "最渺小的我 有大大的夢／時間向前走 一定只有路口沒有盡頭", source: "《讓我留在你身邊》" },
+  { text: "無名之輩 我是誰／忘了誰 也無所謂／誰不是 拼了命走到生命的結尾", source: "《無名之輩》" },
+  { text: "如果說 我的世界 不能等到 萬里晴空／我會在 路的盡頭 一場雨後 等待彩虹", source: "《普通》" },
+  { text: "就算再見不會再見 就算大夢終將瓦解／別回頭 勇敢地向前 一切都為了築成你的世界", source: "《再見深海》" },
+  { text: "不用太在意別人的眼光，拴了鏈的鷹是飛不遠的。", source: "《再見深海》" },
+  { text: "夢想應該被鼓勵，但也要立足於現實。", source: "陸劇《你比星光美麗》" },
+  { text: "有夢想是好事，但實現夢想，是另外一回事。", source: "陸劇《你比星光美麗》" },
+  { text: "向前走 就這麼走 就算你被給過什麼／向前走 就這麼走 就算你被奪走什麼", source: "《平凡之路》" },
+  { text: "真正的「蠻好」，是風險來臨時有底氣說「我不怕」。", source: "陸劇《蠻好的人生》" },
+  { text: "跌倒不重要，重要的是怎麼站起來。", source: "陸劇《蠻好的人生》" },
+];
+
+// Shuffle on load, track position
+let order = [];
+let pos = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initDots() {
+  const el = document.getElementById('dots');
+  el.innerHTML = '';
+  QUOTES.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' current' : '');
+    d.id = 'dot' + i;
+    el.appendChild(d);
+  });
+}
+
+function updateDots() {
+  QUOTES.forEach((_, i) => {
+    const d = document.getElementById('dot' + i);
+    if (i < pos) d.className = 'dot seen';
+    else if (i === pos) d.className = 'dot current';
+    else d.className = 'dot';
+  });
+}
+
+function showQuote(idx) {
+  const q = QUOTES[order[idx]];
+  const tEl = document.getElementById('qText');
+  const sEl = document.getElementById('qSource');
+
+  tEl.classList.add('fade');
+  sEl.classList.add('fade');
+
+  setTimeout(() => {
+    tEl.textContent = q.text;
+    sEl.textContent = q.source;
+    document.getElementById('qCounter').textContent = `${idx + 1} / ${QUOTES.length}`;
+    tEl.classList.remove('fade');
+    sEl.classList.remove('fade');
+    updateDots();
+  }, 220);
+}
+
+function draw() {
+  if (pos < QUOTES.length - 1) {
+    pos++;
+  } else {
+    // reshuffle when exhausted
+    order = shuffle(order);
+    pos = 0;
+  }
+  showQuote(pos);
+}
+
+function share() {
+  const q = QUOTES[order[pos]];
+  const txt = q.text + '\n' + q.source;
+  if (navigator.share) {
+    navigator.share({ text: txt });
+  } else {
+    navigator.clipboard.writeText(txt).then(() => toast('已複製！'));
+  }
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// Init
+order = shuffle(QUOTES.map((_, i) => i));
+initDots();
+showQuote(0);
+</script>
+</body>
+</html>
